@@ -1,0 +1,6 @@
+__pycache__/
+.esphome/
+secrets.yaml
+*.local.md
+tests/test_ramses_gateway
+.claude/settings.local.json
