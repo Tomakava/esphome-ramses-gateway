@@ -1,5 +1,10 @@
 # ESPHome RAMSES II gateway
 
+[![Tests](https://github.com/Tomakava/esphome-ramses-gateway/actions/workflows/tests.yml/badge.svg)](https://github.com/Tomakava/esphome-ramses-gateway/actions/workflows/tests.yml)
+[![Examples](https://github.com/Tomakava/esphome-ramses-gateway/actions/workflows/examples.yml/badge.svg)](https://github.com/Tomakava/esphome-ramses-gateway/actions/workflows/examples.yml)
+[![ESPHome external component](https://img.shields.io/badge/ESPHome-external%20component%20%E2%89%A5%202026.10-blue.svg)](https://esphome.io/components/external_components/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 An HGI80 / evofw3-compatible RAMSES II RF gateway as an ESPHome component, for a
 CC1101 868 MHz module on any ESP32 variant (ESPHome 2026.10 or newer). Use it with
 [ramses_cc](https://github.com/ramses-rf/ramses_cc), so Home Assistant can talk to
@@ -43,7 +48,27 @@ modes. On ESP32-C3 and -S3 boards whose
 USB goes through the chip's USB-serial, or ESP32 boards with a USB bridge on UART0, set
 the logger to its usual UART and keep `uart_num: 1`.
 
+## Examples
+
+Complete configs in [`examples/`](examples/), ready to copy. Put `wifi_ssid`,
+`wifi_password` and `api_encryption_key` in your `secrets.yaml` (OTA updates use the
+same key), and check the pins against your board.
+
+| File | Chip | Host connection | Status |
+|---|---|---|---|
+| [esp32-c3-devkitm.yaml](examples/esp32-c3-devkitm.yaml) | ESP32-C3 | serial proxy | tested on hardware |
+| [esp32-c3-devkitm-tcp.yaml](examples/esp32-c3-devkitm-tcp.yaml) | ESP32-C3 | TCP (`uart_tcp`) | tested on hardware |
+| [esp32-devkit.yaml](examples/esp32-devkit.yaml) | ESP32 | serial proxy | compiles in CI |
+| [esp32-s3-devkitc.yaml](examples/esp32-s3-devkitc.yaml) | ESP32-S3 | serial proxy | compiles in CI |
+| [esp32-c6-devkitc.yaml](examples/esp32-c6-devkitc.yaml) | ESP32-C6 | serial proxy | compiles in CI |
+
+CI compiles every example with ESPHome 2026.10.0 (the minimum) and the latest release.
+If you run one of the untested ones on hardware, please open an issue so it can be
+marked as tested.
+
 ## Configuration
+
+The parts specific to this component; see [Examples](#examples) for complete configs.
 
 ```yaml
 external_components:
@@ -74,8 +99,8 @@ The gateway is a UART for exactly one consumer. Pick one of these:
 
 **Home Assistant serial proxy** (encrypted through the ESPHome API, no open port). The
 port appears in Home Assistant under the ESPHome device. ramses_cc must list ESPHome
-serial proxy ports (`esphome-hass://...`), which needs a ramses_cc version with that
-support.
+serial proxy ports (`esphome-hass://...`), which current ramses_cc releases do not do
+yet. Until then, use TCP.
 
 ```yaml
 serial_proxy:
@@ -85,7 +110,8 @@ serial_proxy:
 ```
 
 **TCP** with ESPHome's `uart_tcp` (one client, plain TCP; use `allowed_ips` and a trusted
-network). In ramses_cc: `serial_port: socket://ramses-gateway.local:6638`.
+network). In ramses_cc: `serial_port: socket://ramses-gateway.local:6638`. Works with
+any ramses_cc / ramses_rf version and other tools that accept a `socket://` URL.
 
 ```yaml
 uart_tcp:

@@ -1,0 +1,73 @@
+name: Examples
+
+# Compiles every config in examples/ with this checkout's component, against the
+# minimum supported ESPHome (require_esphome_version) and the latest release, plus
+# one example against the current beta as an early warning (allowed to fail).
+# The weekly run catches new ESPHome releases that break the build.
+
+on:
+  push:
+    paths:
+      - "components/**"
+      - "examples/**"
+      - ".github/workflows/examples.yml"
+  pull_request:
+    paths:
+      - "components/**"
+      - "examples/**"
+      - ".github/workflows/examples.yml"
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    name: ${{ matrix.example }} (ESPHome ${{ matrix.esphome }})
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.esphome == 'beta' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        example:
+          - esp32-c3-devkitm
+          - esp32-c3-devkitm-tcp
+          - esp32-devkit
+          - esp32-s3-devkitc
+          - esp32-c6-devkitc
+        esphome: ["2026.10.0", latest]
+        include:
+          - example: esp32-c3-devkitm
+            esphome: beta
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install ESPHome
+        run: |
+          case "${{ matrix.esphome }}" in
+            latest) pip install esphome ;;
+            beta)   pip install --pre esphome ;;
+            *)      pip install "esphome==${{ matrix.esphome }}" ;;
+          esac
+          esphome version
+
+      - name: Use this checkout's component and placeholder secrets
+        working-directory: examples
+        run: |
+          sed -i 's|source: github://Tomakava/esphome-ramses-gateway.*|source: { type: local, path: ../components }|' "${{ matrix.example }}.yaml"
+          grep -q 'path: ../components' "${{ matrix.example }}.yaml"
+          # ESPHome rejects the all-zeros API key, so use a throwaway random one
+          {
+            echo "wifi_ssid: ci"
+            echo "wifi_password: ci-password"
+            echo "api_encryption_key: $(openssl rand -base64 32)"
+          } > secrets.yaml
+
+      - name: Compile
+        run: esphome compile "examples/${{ matrix.example }}.yaml"

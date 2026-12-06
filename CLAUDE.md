@@ -13,6 +13,10 @@ problems found in wlcrs/esphome-ramses.
   `sensor.py` (diagnostic sensors).
 - `tests/`: host tests for `message.*` and `decoder.*` (`make -C tests`), run by
   `.github/workflows/tests.yml`. Keep those two files free of ESPHome/ESP-IDF includes.
+- `examples/`: complete device configs, compiled by `.github/workflows/examples.yml`
+  (minimum ESPHome, latest, beta) with the source line swapped for the local component.
+  Keep the `source: github://Tomakava/esphome-ramses-gateway` line format that the
+  workflow's `sed` matches, and the README examples table in step.
 
 ## Rules
 
