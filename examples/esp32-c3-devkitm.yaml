@@ -36,7 +36,7 @@ wifi:
   password: !secret wifi_password
 
 external_components:
-  - source: github://Tomakava/esphome-ramses-gateway
+  - source: github://Tomakava/esphome-ramses-gateway@v0.1.0
     components: [ramses_gateway]
 
 ramses_gateway:

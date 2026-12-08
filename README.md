@@ -72,7 +72,7 @@ The parts specific to this component; see [Examples](#examples) for complete con
 
 ```yaml
 external_components:
-  - source: github://Tomakava/esphome-ramses-gateway
+  - source: github://Tomakava/esphome-ramses-gateway@v0.1.0
     components: [ramses_gateway]
 
 esp32:
@@ -92,6 +92,11 @@ ramses_gateway:
   # output_power: 10          # dBm
   # gateway_id: "18:123456"   # default: derived from the MAC address
 ```
+
+`@v0.1.0` pins a release, so a rebuild gives the same firmware. To update, change it
+to the latest version on the [releases page](https://github.com/Tomakava/esphome-ramses-gateway/releases)
+(watch the repository for releases to hear about them). Drop the `@...` to follow
+`main`, the development version.
 
 ### Connecting the host
 
