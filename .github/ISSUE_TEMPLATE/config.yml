@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: ramses_cc (Home Assistant integration)
+    url: https://github.com/ramses-rf/ramses_cc/issues
+    about: Entities, device support and integration behaviour that also happen with other gateways.
+  - name: ramses_rf (protocol library)
+    url: https://github.com/ramses-rf/ramses_rf/issues
+    about: Message decoding and device support in the RAMSES II protocol library.

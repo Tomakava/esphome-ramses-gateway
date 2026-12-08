@@ -1,0 +1,79 @@
+name: Bug report
+description: Something in the gateway component does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: esphome
+    attributes:
+      label: ESPHome version
+      placeholder: "2026.11.2"
+    validations:
+      required: true
+  - type: input
+    id: component
+    attributes:
+      label: Component version
+      description: The `ref:` in `external_components` (tag or commit), or "main".
+      placeholder: "v0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: board
+    attributes:
+      label: Board and radio module
+      placeholder: "ESP32-C3 DevKitM-1, CC1101 868 MHz module"
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: How the host connects
+      options:
+        - Serial proxy (ESPHome API)
+        - TCP (uart_tcp)
+        - Other / not relevant
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host software and version
+      description: For example ramses_cc in Home Assistant, ramses_rf, or a raw TCP client.
+      placeholder: "ramses_cc 0.61.5, Home Assistant 2026.12"
+  - type: input
+    id: devices
+    attributes:
+      label: RAMSES devices involved
+      description: Brand and model, if the problem concerns particular devices.
+      placeholder: "Zehnder ventilation unit, Orcon remote"
+  - type: textarea
+    id: config
+    attributes:
+      label: ESPHome configuration
+      description: The `ramses_gateway`, `uart`, `spi` and `logger` parts. Remove passwords and keys.
+      render: yaml
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Device log
+      description: >-
+        The ESPHome log from boot until the problem shows, ideally with
+        `logger: logs: ramses_gateway: DEBUG`.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: host_log
+    attributes:
+      label: Host log
+      description: The ramses_cc / ramses_rf log from the same time, if the problem shows on the host side.
+      render: text
