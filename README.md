@@ -59,7 +59,7 @@ same key), and check the pins against your board.
 | [esp32-c3-devkitm.yaml](examples/esp32-c3-devkitm.yaml) | ESP32-C3 | serial proxy | tested on hardware |
 | [esp32-c3-devkitm-tcp.yaml](examples/esp32-c3-devkitm-tcp.yaml) | ESP32-C3 | TCP (`uart_tcp`) | tested on hardware |
 | [esp32-devkit.yaml](examples/esp32-devkit.yaml) | ESP32 | serial proxy | compiles in CI |
-| [esp32-s3-devkitc.yaml](examples/esp32-s3-devkitc.yaml) | ESP32-S3 | serial proxy | compiles in CI |
+| [esp32-s3-devkitc.yaml](examples/esp32-s3-devkitc.yaml) | ESP32-S3 | serial proxy | tested on hardware with TCP ([#1](https://github.com/Tomakava/esphome-ramses-gateway/issues/1)) |
 | [esp32-c6-devkitc.yaml](examples/esp32-c6-devkitc.yaml) | ESP32-C6 | serial proxy | compiles in CI |
 
 CI compiles every example with ESPHome 2026.10.0 (the minimum) and the latest release.

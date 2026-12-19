@@ -2,7 +2,8 @@
 # Host connection: Home Assistant serial proxy; for TCP, replace serial_proxy with
 # the uart_tcp block from esp32-c3-devkitm-tcp.yaml.
 #
-# Compiles in CI; not yet tested on hardware. Check the pins against your board.
+# Tested on hardware with uart_tcp on an ESP32-S3 Supermini (issue #1); the serial
+# proxy variant compiles in CI. Check the pins against your board.
 #
 # ramses_cc must list ESPHome serial proxy ports, which current ramses_cc releases
 # do not do yet. Until then, use TCP.
