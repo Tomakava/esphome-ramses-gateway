@@ -23,6 +23,9 @@ class CC1101 {
   bool enter_rx();   // IDLE -> RX; the synthesizer recalibrates on the way
   bool enter_tx();   // IDLE -> TX; GDO0 level is transmitted from now on
   bool idle();
+  // Wiring check: GDO0 or GDO2 (gdo 0 or 2) outputs a fixed level, the other
+  // one goes high-Z. configure() restores both.
+  void drive_gdo(int gdo, bool high);
 
   uint8_t read_rssi();  // signal strength as -dBm (e.g. 51 = -51 dBm)
   // FREQEST: carrier offset from our frequency, as estimated by the frequency

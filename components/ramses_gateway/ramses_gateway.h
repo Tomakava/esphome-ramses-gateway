@@ -113,6 +113,7 @@ class RamsesGateway : public Component, public uart::UARTComponent {
   void wait_radio_stopped_(uint32_t timeout_ms);
   void back_to_rx_();                                         // radio task: enter RX, reconfigure if that fails
   bool start_uart_();                                         // radio UART: configure pins and install the driver
+  bool gdo_connected_(int gdo, int pin);                      // setup: does `pin` follow the CC1101's GDOx?
   void report_(const Message &msg, const std::string &line);  // callbacks and log
   void push_to_host_(const std::string &text);
   void drop_host_lines_(size_t keep);
@@ -126,6 +127,7 @@ class RamsesGateway : public Component, public uart::UARTComponent {
   uint32_t frequency_{868300000};
   Address gateway_{18, 730};
   bool gateway_set_{false};
+  const char *gdo_problem_{nullptr};  // wiring check result, nullptr = GDO0 and GDO2 found
 
   // radio
   CC1101 radio_;

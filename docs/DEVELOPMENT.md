@@ -62,6 +62,21 @@ radio UART and the task are ESP32-specific anyway. Hence SPI2 is reserved for th
 component (README, Wiring): config validation rejects a `spi:` bus that ESPHome would
 put on SPI2 (`interface_index` 0).
 
+### Wiring check at startup
+
+SPI wiring is checked by reading the CC1101 version (0x00/0xFF: no chip, setup fails).
+The GDO lines are not on SPI, and a wrong one would otherwise fail silently: no frames
+received (GDO2), or "sent" frames the radio never modulates (GDO0). So `setup()`, before
+`configure()` and the UART, has the CC1101 drive each GDO high and low (`IOCFGx` 0x6F /
+0x2F, the other GDO high-Z) and reads the ESP pin, with its weak pull set against the
+expected level so an open line fails. Both ESP pins are inputs meanwhile.
+
+- `gdo0_pin` follows GDO2 (swapped): setup fails. Otherwise the UART TX would drive
+  against the GDO2 output for good. This is a positive reading, so a false alarm is
+  unlikely; the ESP pins stay inputs.
+- A GDO not found only sets a warning (log, `dump_config`, status flag): a false alarm
+  there must not stop a gateway that works.
+
 ## RAMSES II on air
 
 - 868.3 MHz, GFSK, 38.4 kbaud, deviation about 50 kHz.

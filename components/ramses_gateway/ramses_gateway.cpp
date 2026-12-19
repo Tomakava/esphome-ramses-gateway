@@ -3,6 +3,7 @@
 #include "esphome/core/application.h"
 #include "esphome/core/log.h"
 
+#include "driver/gpio.h"
 #include "esp_mac.h"
 #include "esp_rom_sys.h"
 #include "esp_timer.h"
@@ -57,6 +58,30 @@ void RamsesGateway::setup() {
     this->mark_failed();
     return;
   }
+  // The SPI check above does not cover the two data lines. A line not found
+  // only warns: the gateway still starts. configure() below resets both GDOs.
+  const bool gdo0 = this->gdo_connected_(0, this->gdo0_);
+  const bool gdo2 = this->gdo_connected_(2, this->gdo2_);
+  // gdo0_pin on the CC1101's GDO2 output (swapped wires or pin numbers): the
+  // UART TX would drive against it for good. Stop with both ESP pins as inputs.
+  if (!gdo0 && this->gdo_connected_(2, this->gdo0_)) {
+    this->gdo_problem_ = "gdo0_pin is wired to the CC1101 GDO2 (gdo0_pin and gdo2_pin swapped?)";
+    ESP_LOGE(TAG, "Wiring check: %s (gdo0_pin GPIO%d, gdo2_pin GPIO%d); not starting", this->gdo_problem_, this->gdo0_,
+             this->gdo2_);
+    this->mark_failed();
+    return;
+  }
+  if (!gdo0 && !gdo2) {
+    this->gdo_problem_ = "CC1101 GDO0 and GDO2 not found on gdo0_pin and gdo2_pin";
+  } else if (!gdo0) {
+    this->gdo_problem_ = "CC1101 GDO0 not found on gdo0_pin: no transmit";
+  } else if (!gdo2) {
+    this->gdo_problem_ = "CC1101 GDO2 not found on gdo2_pin: no receive";
+  }
+  if (this->gdo_problem_ != nullptr) {
+    ESP_LOGW(TAG, "Wiring check: %s (gdo0_pin GPIO%d, gdo2_pin GPIO%d)", this->gdo_problem_, this->gdo0_, this->gdo2_);
+    this->status_set_warning(this->gdo_problem_);
+  }
   if (!this->radio_.configure()) {
     ESP_LOGE(TAG, "CC1101 did not enter RX");
     this->mark_failed();
@@ -84,6 +109,29 @@ void RamsesGateway::setup() {
 #endif
 }
 
+// The CC1101 drives its GDOx high, then low; the ESP pin must follow both. The
+// weak pull is set against the expected level, so an unconnected pin fails
+// (input-only pins without pulls, GPIO34-39 on the ESP32, are only less sure).
+// Both ESP pins are inputs here: nothing drives against the CC1101.
+bool RamsesGateway::gdo_connected_(int gdo, int pin) {
+  const auto p = static_cast<gpio_num_t>(pin);
+  gpio_reset_pin(p);  // GPIO function (some pins start as JTAG), input
+  gpio_set_direction(p, GPIO_MODE_INPUT);
+  const bool has_pulls = GPIO_IS_VALID_OUTPUT_GPIO(p);  // input-only pins have none
+  bool ok = true;
+  for (const bool high : {true, false}) {
+    if (has_pulls)
+      gpio_set_pull_mode(p, high ? GPIO_PULLDOWN_ONLY : GPIO_PULLUP_ONLY);
+    this->radio_.drive_gdo(gdo, high);
+    esp_rom_delay_us(50);
+    if (gpio_get_level(p) != (high ? 1 : 0))
+      ok = false;
+  }
+  if (has_pulls)
+    gpio_set_pull_mode(p, GPIO_FLOATING);
+  return ok;
+}
+
 bool RamsesGateway::start_uart_() {
   uart_config_t cfg = {};
   cfg.baud_rate = 38400;
@@ -109,6 +157,11 @@ void RamsesGateway::dump_config() {
   ESP_LOGCONFIG(TAG, "  Frequency: %.3f MHz, PA 0x%02X", this->frequency_ / 1e6, this->radio_.pa_power());
   ESP_LOGCONFIG(TAG, "  Pins: CS=%d SCK=%d MOSI=%d MISO=%d GDO0(TX)=%d GDO2(RX)=%d, UART%d", this->cs_, this->sck_,
                 this->mosi_, this->miso_, this->gdo0_, this->gdo2_, (int) this->uart_);
+  if (this->gdo_problem_ != nullptr) {
+    ESP_LOGW(TAG, "  Wiring check: %s", this->gdo_problem_);
+  } else if (!this->is_failed()) {
+    ESP_LOGCONFIG(TAG, "  Wiring check: GDO0 and GDO2 OK");
+  }
   ESP_LOGCONFIG(TAG, "  Frames: RX %u (errors %u, dropped %u), TX %u (failed %u, dropped %u, echo lost %u)",
                 (unsigned) this->rx_ok_, (unsigned) this->rx_errors_, (unsigned) this->rx_dropped_,
                 (unsigned) this->tx_ok_, (unsigned) this->tx_failed_, (unsigned) this->tx_dropped_,

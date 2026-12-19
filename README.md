@@ -48,6 +48,14 @@ modes. On ESP32-C3 and -S3 boards whose
 USB goes through the chip's USB-serial, or ESP32 boards with a USB bridge on UART0, set
 the logger to its usual UART and keep `uart_num: 1`.
 
+At startup the component checks the wiring. Wrong SPI pins stop it with `No CC1101
+found`. GDO0 and GDO2 swapped (in the wiring or in the pin numbers) also stop it, with a
+`Wiring check` error, because the ESP would otherwise drive against the radio's GDO2
+output. A GDO line that is not found on its pin gives a `Wiring check` warning: the
+gateway still starts, but cannot send (GDO0) or receive (GDO2). The config summary
+shows `Wiring check: GDO0 and GDO2 OK` when both are found. A pass covers only the
+wiring: frequency and antenna are not tested.
+
 ## Examples
 
 Complete configs in [`examples/`](examples/), ready to copy. Put `wifi_ssid`,

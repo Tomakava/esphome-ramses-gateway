@@ -9,7 +9,9 @@ namespace esphome {
 namespace ramses_gateway {
 
 // Register addresses / strobes used here
+static const uint8_t REG_IOCFG2 = 0x00;
 static const uint8_t REG_IOCFG0 = 0x02;
+static const uint8_t GDO_HIGH_Z = 0x2E, GDO_LOW = 0x2F, GDO_INV = 0x40;  // IOCFGx values
 static const uint8_t REG_PKTCTRL0 = 0x08;
 static const uint8_t REG_FREQ2 = 0x0D;
 static const uint8_t REG_PATABLE = 0x3E;
@@ -153,6 +155,12 @@ bool CC1101::idle() {
     esp_rom_delay_us(10);
   }
   return false;
+}
+
+void CC1101::drive_gdo(int gdo, bool high) {
+  const uint8_t level = high ? (GDO_LOW | GDO_INV) : GDO_LOW;
+  this->write_reg_(REG_IOCFG2, gdo == 2 ? level : GDO_HIGH_Z);
+  this->write_reg_(REG_IOCFG0, gdo == 0 ? level : GDO_HIGH_Z);
 }
 
 bool CC1101::configure() {
